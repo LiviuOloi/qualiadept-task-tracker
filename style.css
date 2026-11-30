@@ -1,162 +1,529 @@
-body {
-  background-color: #16142D;
-  color: #F4F2FF;
-  padding: 6px 12px;
-  text-decoration: none;
-  border-radius: 5px;
+
+/* =========================================
+   PANDA TASK TRACKER PRO
+   ========================================= */
+
+
+/* 1. Culori și configurare generală */
+
+:root {
+    --bg-main: #16142D;
+    --bg-card: #211E3B;
+    --bg-input: #16142D;
+    --bg-task: #2B2747;
+
+    --primary: #6D4AFF;
+    --primary-hover: #9277FF;
+
+    --text-main: #F4F2FF;
+    --text-muted: #AAA5C5;
+
+    --border: #393453;
+    --danger: #FF6B6B;
+    --success: #6EE7A8;
+
+    --radius: 12px;
 }
 
-/* 1. Meniu Flexibil: Stilizare pentru clasa .navbar (Flexbox) și #logo */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px;
+    min-height: 100vh;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
+    color-scheme: dark;
+}
+
+header,
+main,
+footer,
+body > h1,
+body > p {
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+h1 {
+    font-size: clamp(24px, 4vw, 32px);
+    margin-top: 30px;
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+}
+
+h2 {
+    font-size: 20px;
+    margin-top: 0;
+    margin-bottom: 24px;
+}
+
+body > p {
+    color: var(--text-muted);
+    margin-top: 0;
+    margin-bottom: 30px;
+}
+
+
+/* 2. Navbar și logo */
 
 .navbar {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  align-items: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
 }
 
 #logo {
-  width: 100px;
-  height: 100px;
-  margin-right: 10px;
+    width: 85px;
+    height: 85px;
+    object-fit: contain;
 }
 
-.navbar button[data-testid="btn-login"] {
-  background-color: #6D4AFF;
-  color: white;
-  padding: 6px 12px;
-  text-decoration: none;
-  border-radius: 5px;
-  transition: background-color 0.3s ease;
+
+/* 3. Indicator API */
+
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: bold;
 }
+
+.status-indicator::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.online {
+    background-color: #163D32;
+    color: var(--success);
+}
+
+.offline {
+    background-color: #47283D;
+    color: var(--danger);
+}
+
+
+/* 4. Secțiunile principale */
+
+main {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.task-input-section,
+.task-list-section,
+.task-history-section {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+
+/* 5. Formularul de adăugare task */
 
 #add-task-form {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px 10px;
-  margin-top: 30px;
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+}
 
+#add-task-form label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
 }
 
 #add-task-form input,
 #add-task-form select {
-  background-color: #272347;
-  color: white;
-  padding: 10px;
-  border: none;
-  border-radius: 5px;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    background-color: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid #51496E;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
 }
 
-#add-task-btn {
-  background-color: #6D4AFF;
-  color: white;
-  padding: 6px 12px;
-  text-decoration: none;
-  border-radius: 5px;
-  grid-column: auto / span 2;
-  transition: background-color 0.3s ease;
+#add-task-form input::placeholder {
+    color: #8F89AC;
 }
 
-.completed {
-  text-decoration: line-through;
-  color: gray;
+#add-task-form input:focus,
+#add-task-form select:focus {
+    outline: none;
+    border-color: var(--primary-hover);
+    box-shadow: 0 0 0 3px rgba(109, 74, 255, 0.15);
 }
+
+
+/* 6. Butoane */
+
+button {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--primary-hover);
+    outline-offset: 3px;
+}
+
+#submit-task-btn {
+    grid-column: 1 / -1;
+    min-height: 44px;
+    background-color: var(--primary);
+    color: white;
+    margin-top: 8px;
+}
+
+#submit-task-btn:not(:disabled):hover {
+    background-color: var(--primary-hover);
+}
+
+button:disabled,
+#submit-task-btn:disabled {
+    background-color: #414057;
+    color: #A6A2BB;
+    border-color: transparent;
+    cursor: not-allowed;
+}
+
+
+/* 7. Mesaje de eroare */
+
+#error-message {
+    grid-column: 1 / -1;
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: bold;
+    margin: 0;
+}
+
+#error-message:empty {
+    display: none;
+}
+
+
+/* 8. Loading Spinner */
 
 #loading-spinner {
-  display: none;
+    display: none;
+    padding: 16px;
+    text-align: center;
+    color: #FFD580;
+    background-color: #3B3027;
+    border: 1px solid #665033;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#loading-spinner::before {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 10px;
+    border: 2px solid rgba(255, 213, 128, 0.25);
+    border-top-color: #FFD580;
+    border-radius: 50%;
+    vertical-align: middle;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 
+/* 9. Lista de task-uri active */
 
-
-/* 2. Stări Dinamice: Selectori pentru :hover (butoane active) și :disabled (butoane inactive) */
-
-button:not(:disabled):hover {
-  background-color: #9277FF;
-  color: white;
+#active-tasks-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
-button:disabled {
-  background-color: #ccc;
-  color: #666;
-  cursor: not-allowed;
+#active-tasks-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    background-color: var(--bg-task);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 16px;
+    transition: border-color 0.2s ease,
+                background-color 0.2s ease;
 }
 
-#add-task-btn:hover {
-  background-color: #9277FF;
+#active-tasks-list li:hover {
+    border-color: #51496E;
+    background-color: #302B50;
 }
 
-/* 3. Selectori Structurali: Stilizare pentru al 3-lea rând (tr:nth-child(3)) și .delete-row */
-
-tr:nth-child(3) {
-  background-color: #b62525;
+.task-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    cursor: pointer;
 }
 
+.task-title:hover {
+    color: #C4B5FD;
+}
+
+.completed,
+.completed:hover {
+    text-decoration: line-through;
+    color: #938DAB;
+}
+
+
+/* 10. Butoanele de ștergere */
+
+#active-tasks-list button,
 .delete-row {
-  background-color: #5c18aa;
+    background-color: #47283D;
+    color: #FF9B9B;
+    border: 1px solid #704054;
+    padding: 8px 14px;
+    font-size: 13px;
+    flex-shrink: 0;
 }
 
-.delete-row:hover {
-  background-color: #bd5a21 !important;
+#active-tasks-list button:not(:disabled):hover,
+.delete-row:not(:disabled):hover {
+    background-color: #A83245;
+    color: white;
+    border-color: #A83245;
 }
 
-/* 7. Modul Chaos: Flaky Promo Pop-up */
+#active-tasks-list button:disabled,
+.delete-row:disabled {
+    background-color: #414057;
+    color: #A6A2BB;
+    border-color: transparent;
+}
+
+
+/* 11. Tabelul cu istoricul task-urilor */
+
+.task-history-section {
+    overflow-x: auto;
+}
+
+#history-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: none;
+    font-size: 14px;
+}
+
+#history-table th,
+#history-table td {
+    padding: 14px 12px;
+    text-align: left;
+    border: none;
+    border-bottom: 1px solid var(--border);
+}
+
+#history-table th {
+    background-color: var(--bg-task);
+    color: var(--text-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+#history-table tbody tr:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+#history-table tbody tr:hover {
+    background-color: var(--bg-task);
+}
+
+#history-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* 12. Footer */
+
+footer {
+    margin-top: 32px;
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+
+/* 13. Chaos Mode - Promo Modal */
+
 .overlay-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.7);
-  /* Fundal întunecat transparent */
-  z-index: 9999;
-  /* Ne asigurăm că e deasupra tuturor elementelor */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  backdrop-filter: blur(3px);
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
 }
 
 .promo-box {
-  background: white;
-  padding: 30px;
-  border-radius: 10px;
-  text-align: center;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-  max-width: 400px;
-  animation: popIn 0.3s ease-out forwards;
-  /* O mică animație vizuală */
+    width: 100%;
+    max-width: 400px;
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid #51496E;
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    animation: popIn 0.3s ease-out forwards;
 }
 
 .promo-box h3 {
-  color: #e74c3c;
-  margin-bottom: 15px;
-  font-size: 22px;
+    color: #C4B5FD;
+    font-size: 22px;
+    margin-top: 0;
+    margin-bottom: 15px;
 }
 
 .promo-box p {
-  margin-bottom: 20px;
-  font-size: 15px;
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-bottom: 24px;
 }
 
 .btn-close-promo {
-  background-color: #2c3e50;
-  color: white;
-  width: 100%;
+    width: 100%;
+    background-color: var(--primary);
+    color: white;
 }
 
-.btn-close-promo:hover:not(:disabled) {
-  background-color: #1a252f;
+.btn-close-promo:not(:disabled):hover {
+    background-color: var(--primary-hover);
 }
 
 @keyframes popIn {
-  0% {
-    transform: scale(0.5);
-    opacity: 0;
-  }
+    from {
+        transform: scale(0.9);
+        opacity: 0;
+    }
 
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+
+/* 14. Responsive Design */
+
+@media (max-width: 600px) {
+    body {
+        padding: 16px;
+    }
+
+    #logo {
+        width: 65px;
+        height: 65px;
+    }
+
+    .task-input-section,
+    .task-list-section,
+    .task-history-section {
+        padding: 18px;
+    }
+
+    #add-task-form {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    #add-task-form label {
+        margin-top: 6px;
+    }
+
+    #active-tasks-list li {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .task-title {
+        font-size: 14px;
+    }
+
+    #history-table {
+        min-width: 480px;
+    }
+}
+
+
+/* 15. Accesibilitate - reducerea animațiilor */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+#loading-spinner.loading-error {
+    background: #47283D;
+    color: #FF6B6B;
+    border: 1px solid #FF6B6B;
+}
+
+#loading-spinner.loading-error::before {
+    display: none;
 }

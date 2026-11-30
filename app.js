@@ -55,13 +55,42 @@ const form = document.querySelector("#add-task-form");
 const inputTask = document.querySelector("#task-name");
 const activeTasksList = document.querySelector("#active-tasks-list");
 const errorMessage = document.querySelector("#error-message");
+const submitBtn = document.querySelector("#submit-task-btn");
 
 
 
 // 2. Ascultător eveniment 'submit' și adăugare dinamică în tabel
 
+const deseneazaTaskInDOM = (id, title) => {
+    const li = document.createElement("li");
+    const taskTitle = document.createElement("span");
+    taskTitle.classList.add("task-title");
+    taskTitle.textContent = title;
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Sterge";
+    deleteButton.setAttribute("data-testid", `delete-btn-${id}`);
+    li.appendChild(taskTitle);
+    li.appendChild(deleteButton);
+    activeTasksList.appendChild(li);
+}
+
+
+inputTask.addEventListener("input", () => {
+    if (inputTask.value.trim().length > 0) {
+        submitBtn.disabled = false;
+        errorMessage.textContent = "";
+    } else {
+        submitBtn.disabled = true;
+        errorMessage.textContent = "Numele task-ului nu poate fi gol";
+    }
+
+})
+
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    submitBtn.textContent = "Se salvează...";
+    submitBtn.disabled = true;
+    inputTask.disabled = true;
 
     try {
 
@@ -85,20 +114,12 @@ form.addEventListener("submit", async (event) => {
         if (response.status === 201) {
             console.log("Task adaugat cu succes pe server!");
 
-
             const newTask = await response.json();
-            console.log("Task-ul adaugat:", newTask);
-            const activeList = document.querySelector("#active-tasks-list");
-            const li = document.createElement("li");
-            const taskTitle = document.createElement("span");
-            taskTitle.classList.add("task-title");
-            taskTitle.textContent = newTask.title;
-            const deleteButton = document.createElement("button");
-            deleteButton.textContent = "Sterge";
-            deleteButton.setAttribute("data-testid", `delete-btn-${newTask.id}`);
-            li.appendChild(taskTitle);
-            li.appendChild(deleteButton);
-            activeList.appendChild(li);
+
+            const uniqueId = Date.now();
+
+            deseneazaTaskInDOM(uniqueId, newTask.title);
+
 
             inputTask.value = "";
 
@@ -106,7 +127,14 @@ form.addEventListener("submit", async (event) => {
 
     } catch (error) {
         errorMessage.textContent = "Nu am putut salva task-ul";
-
+    } finally {
+        submitBtn.textContent = "Salvează Task";
+        inputTask.disabled = false;
+        if (inputTask.value.trim().length > 0) {
+            submitBtn.disabled = false;
+        } else {
+            submitBtn.disabled = true;
+        }
     }
 });
 
@@ -114,7 +142,7 @@ const incarcaTaskuriInitiale = async () => {
 
     const spinner = document.querySelector("#loading-spinner");
     spinner.style.display = "block"; // Afisam spinner-ul
-    
+
 
     try {
         const response = await fetch("https://jsonplaceholder.typicode.com/todos?_limit=5");
@@ -123,24 +151,13 @@ const incarcaTaskuriInitiale = async () => {
         }
         const data = await response.json();
 
-        const listaTaskuri = document.querySelector("#active-tasks-list");
         data.forEach((task) => {
-            const id = task.id;
-            const liNou = document.createElement("li");
-            const taskTitle = document.createElement("span");
-            taskTitle.classList.add("task-title");
-            taskTitle.textContent = task.title;
-            const deleteButton = document.createElement("button");
-            deleteButton.textContent = "Sterge";
-            deleteButton.setAttribute("data-testid", `delete-btn-${id}`);
-            liNou.appendChild(taskTitle);
-            liNou.appendChild(deleteButton);
-            listaTaskuri.appendChild(liNou);
+            deseneazaTaskInDOM(task.id, task.title);
         })
-    } catch (error) {
-        console.error("Eroare la incarcarea task-urilor initiale:", error);
-    } finally {
         spinner.style.display = "none";
+    } catch (error) {
+        spinner.textContent = "Nu am putut incarca task-urile initiale";
+        spinner.classList.add("loading-error");
     }
 }
 
@@ -157,20 +174,36 @@ activeTasksList.addEventListener("click", async (event) => {
         const taskID = event.target.getAttribute("data-testid").split("-")[2];
         console.log("ID-ul task-ului de sters este:", taskID);
 
-        const response = await fetch(`https://jsonplaceholder.typicode.com/todos/${taskID}`, {
-            method: "DELETE"
-        });
-
+        event.target.textContent = "Se sterge...";
+        event.target.disabled = true;
         const taskToDelete = event.target.closest("li");
-        console.log(taskToDelete);
+        taskToDelete.style.opacity = "0.6";
 
-        if (response.ok) {
-            console.log("Task sters cu succes");
-            taskToDelete.remove();
+        try {
+            const response = await fetch(`https://jsonplaceholder.typicode.com/todos/${taskID}`, {
+                method: "DELETE"
+            });
+            
+            console.log(taskToDelete);
+
+            if (response.ok) {
+                console.log("Task sters cu succes");
+                taskToDelete.remove();
+            } else {
+                throw new Error("Nu am putut sterge task-ul");
+            }
+
+
+        } catch (error) {
+            console.error("Nu am putut sterge task-ul", error);
+            errorMessage.textContent = "Nu am putut sterge task-ul";
+            event.target.textContent = "Sterge";
+            event.target.disabled = false;
+            taskToDelete.style.opacity = "1";
+
         }
-
-
     }
+
 
     if (event.target.matches(".task-title")) {
         console.log("Ai apasat pe titlu task-ului!");
