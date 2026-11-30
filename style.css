@@ -527,3 +527,8 @@ footer {
 #loading-spinner.loading-error::before {
     display: none;
 }
+
+/* Spațiu între bannerul de loading/eroare și lista de task-uri. */
+#loading-spinner {
+    margin-bottom: 12px;
+}

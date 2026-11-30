@@ -1,21 +1,23 @@
+
 <!DOCTYPE html>
-<html lang="ro">    
+<html lang="ro">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QA Task Tracker Pro</title>
-    <link rel="stylesheet" href="style.css">       
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    
+
     <header>
         <nav class="navbar">
-            <img    
-                src="logo.png"                
+            <img
+                src="logo.png"
                 id="logo"
-            >          
-            
+                alt="Logo Panda Task Tracker"
+            >
+
             <span
                 id="network-status"
                 class="status-indicator online"
@@ -27,47 +29,23 @@
     <h1>Task Tracker Pro - QA Edition</h1>
     <p>Platforma completă de exersare a automatizării</p>
 
-    <!--<div class="login-container">
-        <form>
-            <label for="login-email">Email</label>
-            <input
-                type="email"
-                id="login-email"
-                data-testid="input-email"
-            >
-
-            <label for="login-password">Parolă</label>
-            <input
-                type="password"
-                id="login-password"
-                data-testid="input-password"
-            >
-
-            <button
-                type="submit"
-                data-testid="btn-submit-login"
-            >
-                Log In
-            </button>
-        </form>
-    </div>-->   
-
     <main>
         <!-- Secțiunea de adăugare task -->
         <section class="task-input-section">
             <h2>Adaugă un Task Nou</h2>
             <form id="add-task-form">
                 <label for="task-name">Nume Task:</label>
-                <input 
-                    type="text" 
-                    id="task-name" 
-                    data-testid="input-task-name" 
+                <input
+                    type="text"
+                    id="task-name"
+                    data-testid="input-task-name"
                     placeholder="Ex: Scrie scenarii E2E" required
-                >                
+                >
+
                 <label for="task-priority">Prioritate:</label>
-                <select 
-                    id="task-priority" 
-                    data-testid="select-priority"   
+                <select
+                    id="task-priority"
+                    data-testid="select-priority"
                 >
                     <option value="low">Scăzută</option>
                     <option value="medium" selected>Medie</option>
@@ -75,54 +53,51 @@
                 </select>
 
                 <label for="due-date">Termen limită:</label>
-                <input 
-                    type="date" 
-                    id="due-date" 
+                <input
+                    type="date"
+                    id="due-date"
                     data-testid="input-due-date"
-                >       
-               
-                <button    
-                    type="submit" 
-                    id="submit-task-btn" 
+                >
+
+                <button
+                    type="submit"
+                    id="submit-task-btn"
                     data-testid="submit-task-btn"
                     disabled
                 >
                     Salvează Task
                 </button>
-                <p 
-                    id="error-message"
-                    data-testid="error-message"
-                >
-                </p>                
-                
+
+                <p id="error-message" data-testid="error-message"></p>
+
             </form>
         </section>
 
         <!-- Secțiunea de afișare task-uri (Tip Listă) -->
-         <div 
-            id="loading-spinner"
-            data-testid="loading-spinner"
-        >
-        Se incarca task-urile...
-        </div>
         <section class="task-list-section">
             <h2>Task-uri Active</h2>
-            <ul 
+
+            <div id="loading-spinner" data-testid="loading-spinner">
+                Se incarca task-urile...
+            </div>
+
+            <ul
                 id="active-tasks-list"
                 data-testid="task-list"
-                >
+            >
             </ul>
         </section>
 
         <!-- Secțiunea de istoric (Tip Tabel) -->
         <section class="task-history-section">
             <h2>Istoric Task-uri Finalizate</h2>
-            <table id="history-table" border="1">
+            <table id="history-table">
                 <thead>
                     <tr>
                         <th>ID</th>
                         <th>Nume Task</th>
                         <th>Data Finalizării</th>
+                        <th>Acțiuni</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -130,32 +105,37 @@
                         <td>#1001</td>
                         <td>Setare Boilerplate HTML</td>
                         <td>09-Aug-2026</td>
+                        <td></td>
                     </tr>
                     <tr>
                         <td>#1002</td>
                         <td>Înțelegere Arhitectură Client-Server</td>
                         <td>21-Aug-2026</td>
+                        <td></td>
                     </tr>
                     <tr>
                         <td>#1003</td>
                         <td>To be deleted</td>
                         <td>22-Aug-2026</td>
                         <td>
-                            <button class="delete-row">Sterge</button>
+                            <button class="delete-row" disabled>Sterge</button>
                         </td>
                     </tr>
                     <tr>
                         <td>#1004</td>
                         <td>Messi</td>
                         <td>23-Aug-2026</td>
-                    </tr>                    
+                        <td></td>
+                    </tr>
                 </tbody>
             </table>
         </section>
     </main>
+
     <footer>
         <p>(c) 2026 QualiAdept Bootcamp</p>
     </footer>
-    <script src="app.js"></script> 
+
+    <script src="app.js"></script>
 </body>
 </html>

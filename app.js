@@ -1,80 +1,68 @@
-// 1. Baza temporară de date (Array de Obiecte)
 
-const listaTaskuri = [
-    {
-        id: 1001,
-        nume: "Setare Boilerplate HTML",
-        completat: true
-    },
-    {
-        id: 1002,
-        nume: "Înțelegere Arhitectură Client-Server",
-        completat: true
-    }
-];
+// 1. Configurare API (JSONPlaceholder simulează operațiunile, fără persistență).
+const API_URL = "https://jsonplaceholder.typicode.com/todos";
 
 
-// 2. Funcția de Validare (Arrow Function)
-
-const proceseazaTaskNou = (taskObj) => {
-    if (taskObj.nume === "" || taskObj.nume === undefined) {
-        console.log("Eroare: Task-ul trebuie să aibă un nume!");
-    } else {
-        listaTaskuri.push(taskObj);
-        console.log("Task adaugat cu succes!");
-    }
-};
-
-
-// 3. Testează funcția apelând-o cu un task invalid și unul valid
-
-proceseazaTaskNou({
-    id: 1003,
-    nume: "",
-    completat: false
-});
-
-proceseazaTaskNou({
-    id: 1004,
-    nume: "Invata JavaScript",
-    completat: false
-});
-
-
-// 4. Bucla for pentru raportarea task-urilor din memorie
-
-for (let i = 0; i < listaTaskuri.length; i++) {
-    console.log(`Task Nume: ${listaTaskuri[i].nume}`);
-}
-
-
-
-// 1. Selectare elemente DOM
-
+// 2. Selectori DOM: referințe către elementele folosite de aplicație.
 const form = document.querySelector("#add-task-form");
 const inputTask = document.querySelector("#task-name");
 const activeTasksList = document.querySelector("#active-tasks-list");
 const errorMessage = document.querySelector("#error-message");
 const submitBtn = document.querySelector("#submit-task-btn");
+const spinner = document.querySelector("#loading-spinner");
 
 
-
-// 2. Ascultător eveniment 'submit' și adăugare dinamică în tabel
-
+// 3. DOM Rendering: creează un rând reutilizabil pentru GET și POST.
 const deseneazaTaskInDOM = (id, title) => {
     const li = document.createElement("li");
+    li.classList.add("task-item");
+
     const taskTitle = document.createElement("span");
     taskTitle.classList.add("task-title");
     taskTitle.textContent = title;
+
     const deleteButton = document.createElement("button");
+    deleteButton.classList.add("btn-delete");
     deleteButton.textContent = "Sterge";
     deleteButton.setAttribute("data-testid", `delete-btn-${id}`);
+
+    // Atașăm elementele copil la rând, apoi rândul la lista vizibilă.
     li.appendChild(taskTitle);
     li.appendChild(deleteButton);
     activeTasksList.appendChild(li);
-}
+};
 
 
+// 4. GET: încarcă primele cinci task-uri și gestionează starea de loading.
+const incarcaTaskuriInitiale = async () => {
+    spinner.style.display = "block";
+
+    try {
+        const response = await fetch(`${API_URL}?_limit=5`);
+
+        if (!response.ok) {
+            throw new Error("Eroare la incarcarea task-urilor initiale");
+        }
+
+        const data = await response.json();
+
+        // Callback-ul rulează pentru fiecare task primit de la API.
+        data.forEach((task) => {
+            deseneazaTaskInDOM(task.id, task.title);
+        });
+
+        spinner.style.display = "none";
+
+    } catch (error) {
+        // Păstrăm bannerul vizibil, dar oprim animația prin clasa CSS.
+        console.error("Eroare la incarcarea task-urilor initiale", error);
+        spinner.textContent = "Nu am putut incarca task-urile initiale";
+        spinner.classList.add("loading-error");
+    }
+};
+
+
+// 5. Input Validation: validează numele la fiecare modificare a câmpului.
 inputTask.addEventListener("input", () => {
     if (inputTask.value.trim().length > 0) {
         submitBtn.disabled = false;
@@ -83,19 +71,25 @@ inputTask.addEventListener("input", () => {
         submitBtn.disabled = true;
         errorMessage.textContent = "Numele task-ului nu poate fi gol";
     }
+});
 
-})
 
+// 6. POST: interceptează formularul, trimite datele și afișează task-ul nou.
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    const inputText = inputTask.value.trim();
+
+    if (inputTask.disabled || !inputText) return;
+
+    // Resetăm eroarea veche și blocăm formularul cât timp cererea este în curs.
+    errorMessage.textContent = "";
     submitBtn.textContent = "Se salvează...";
     submitBtn.disabled = true;
     inputTask.disabled = true;
 
     try {
-
-        const inputText = inputTask.value;
-        const response = await fetch("https://jsonplaceholder.typicode.com/todos", {
+        const response = await fetch(API_URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -107,126 +101,94 @@ form.addEventListener("submit", async (event) => {
             })
         });
 
-        if (!response.ok) {
+        // Contractul API pentru crearea unui task este HTTP 201 Created.
+        if (response.status !== 201) {
             throw new Error("Eroare la salvarea task-ului pe server");
         }
 
-        if (response.status === 201) {
-            console.log("Task adaugat cu succes pe server!");
+        const newTask = await response.json();
 
-            const newTask = await response.json();
+        // ID local pentru demo: API-ul simulat reutilizează ID-ul returnat.
+        const uniqueId = Date.now();
 
-            const uniqueId = Date.now();
-
-            deseneazaTaskInDOM(uniqueId, newTask.title);
-
-
-            inputTask.value = "";
-
-        }
+        deseneazaTaskInDOM(uniqueId, newTask.title);
+        inputTask.value = "";
 
     } catch (error) {
+        console.error("Nu am putut salva task-ul", error);
         errorMessage.textContent = "Nu am putut salva task-ul";
+
     } finally {
+        // UI State Restoration: restaurăm formularul la succes și la eroare.
         submitBtn.textContent = "Salvează Task";
         inputTask.disabled = false;
-        if (inputTask.value.trim().length > 0) {
-            submitBtn.disabled = false;
-        } else {
-            submitBtn.disabled = true;
-        }
+        submitBtn.disabled = inputTask.value.trim().length === 0;
     }
 });
 
-const incarcaTaskuriInitiale = async () => {
 
-    const spinner = document.querySelector("#loading-spinner");
-    spinner.style.display = "block"; // Afisam spinner-ul
-
-
-    try {
-        const response = await fetch("https://jsonplaceholder.typicode.com/todos?_limit=5");
-        if (!response.ok) {
-            throw new Error("Eroare la incarcarea task-urilor initiale");
-        }
-        const data = await response.json();
-
-        data.forEach((task) => {
-            deseneazaTaskInDOM(task.id, task.title);
-        })
-        spinner.style.display = "none";
-    } catch (error) {
-        spinner.textContent = "Nu am putut incarca task-urile initiale";
-        spinner.classList.add("loading-error");
-    }
-}
-
-incarcaTaskuriInitiale();
-
+// 7. Event Delegation: un singur listener pentru toate task-urile,
+// inclusiv cele adăugate dinamic.
 activeTasksList.addEventListener("click", async (event) => {
-    console.log(event.target);
 
-    if (event.target.matches("button")) {
-        console.log("Ai apasat pe butonul Sterge!");
+    if (event.target.matches(".btn-delete")) {
+        const deleteButton = event.target;
 
-        console.log(event.target.getAttribute("data-testid"));
+        if (deleteButton.disabled) return;
 
-        const taskID = event.target.getAttribute("data-testid").split("-")[2];
-        console.log("ID-ul task-ului de sters este:", taskID);
+        const taskID = deleteButton.getAttribute("data-testid").split("-")[2];
+        const taskToDelete = deleteButton.closest(".task-item");
 
-        event.target.textContent = "Se sterge...";
-        event.target.disabled = true;
-        const taskToDelete = event.target.closest("li");
+        // DELETE: indicăm operațiunea în curs și prevenim click-urile repetate.
+        errorMessage.textContent = "";
+        deleteButton.textContent = "Se sterge...";
+        deleteButton.disabled = true;
         taskToDelete.style.opacity = "0.6";
 
         try {
-            const response = await fetch(`https://jsonplaceholder.typicode.com/todos/${taskID}`, {
+            const response = await fetch(`${API_URL}/${taskID}`, {
                 method: "DELETE"
             });
-            
-            console.log(taskToDelete);
 
-            if (response.ok) {
-                console.log("Task sters cu succes");
-                taskToDelete.remove();
-            } else {
+            if (!response.ok) {
                 throw new Error("Nu am putut sterge task-ul");
             }
 
+            // Eliminăm rândul din DOM doar după succesul cererii.
+            taskToDelete.remove();
 
         } catch (error) {
             console.error("Nu am putut sterge task-ul", error);
             errorMessage.textContent = "Nu am putut sterge task-ul";
-            event.target.textContent = "Sterge";
-            event.target.disabled = false;
-            taskToDelete.style.opacity = "1";
 
+            // Restaurăm starea inițială dacă ștergerea eșuează.
+            deleteButton.textContent = "Sterge";
+            deleteButton.disabled = false;
+            taskToDelete.style.opacity = "1";
         }
     }
 
-
+    // Marcarea ca finalizat este momentan doar vizuală, fără PATCH la API.
     if (event.target.matches(".task-title")) {
-        console.log("Ai apasat pe titlu task-ului!");
-
         event.target.classList.toggle("completed");
-
     }
-})
+});
 
 
-
-// 7. BONUS: Modul Chaos - Pop-up aleatoriu care interceptează testele UI!
+// 8. BONUS: Modul Chaos - Pop-up aleatoriu care interceptează testele UI!
 const initChaosMode = () => {
-    // Calculăm un timp aleatoriu de așteptare între 2000ms și 6000ms
+
+    // Calculăm un timp aleatoriu de așteptare între 2000ms și 6000ms.
     const randomDelay = Math.floor(Math.random() * 4000) + 2000;
 
     setTimeout(() => {
-        // Creăm elementul container (Overlay-ul)
-        const modal = document.createElement('div');
-        modal.className = 'overlay-modal';
-        modal.setAttribute('data-testid', 'promo-overlay');
 
-        // Injectăm cutia promoțională și butonul de închidere
+        // Creăm elementul container (Overlay-ul).
+        const modal = document.createElement("div");
+        modal.className = "overlay-modal";
+        modal.setAttribute("data-testid", "promo-overlay");
+
+        // Injectăm cutia promoțională și butonul de închidere.
         modal.innerHTML = `
             <div class="promo-box">
                 <h3>Ofertă Specială! 🚀</h3>
@@ -235,20 +197,23 @@ const initChaosMode = () => {
             </div>
         `;
 
-        // Atașăm evenimentul de închidere
-        const closeBtn = modal.querySelector('.btn-close-promo');
-        closeBtn.addEventListener('click', () => {
-            modal.remove(); // Distrugem modalul când utilizatorul dă click
+        // Atașăm evenimentul de închidere.
+        const closeBtn = modal.querySelector(".btn-close-promo");
+
+        closeBtn.addEventListener("click", () => {
+            modal.remove();
         });
 
-        // "Aruncăm" modalul fizic în pagină (la finalul tag-ului <body>)
+        // Atașăm modalul la finalul elementului body.
         document.body.appendChild(modal);
 
         console.warn(`[Chaos Mode] Promo modal a apărut după ${randomDelay}ms!`);
+
     }, randomDelay);
 };
 
-// Pornim modul Chaos!
-//initChaosMode();
 
+// 9. Inițializarea aplicației după înregistrarea listenerelor.
+incarcaTaskuriInitiale();
 
+// initChaosMode(); // Activăm ulterior pentru testele Playwright.
